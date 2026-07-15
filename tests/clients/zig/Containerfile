@@ -1,0 +1,27 @@
+FROM debian:bookworm AS builder
+ARG ZIG_VERSION=0.13.0
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        wget xz-utils ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+# Download the correct Zig release for this host architecture.
+RUN set -e; \
+    ARCH=$(uname -m); \
+    case "$ARCH" in \
+      x86_64)  ZIG_ARCH=x86_64  ;; \
+      aarch64) ZIG_ARCH=aarch64 ;; \
+      *) echo "Unsupported arch: $ARCH" >&2 && exit 1 ;; \
+    esac; \
+    wget -q \
+      "https://ziglang.org/download/${ZIG_VERSION}/zig-linux-${ZIG_ARCH}-${ZIG_VERSION}.tar.xz" \
+      -O /tmp/zig.tar.xz && \
+    tar xf /tmp/zig.tar.xz -C /opt && \
+    ln -sf "/opt/zig-linux-${ZIG_ARCH}-${ZIG_VERSION}/zig" /usr/local/bin/zig && \
+    rm /tmp/zig.tar.xz
+WORKDIR /build
+COPY client.zig .
+# Compile to a statically-linked musl binary so it runs in any runtime image.
+RUN zig build-exe -O ReleaseSafe -target native-linux-musl client.zig
+
+FROM debian:bookworm-slim
+COPY --from=builder /build/client /client
+CMD ["/client"]

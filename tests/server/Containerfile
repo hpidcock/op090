@@ -1,0 +1,10 @@
+FROM golang:1.22-bookworm AS builder
+WORKDIR /build
+COPY server.go .
+RUN go mod init testserver && CGO_ENABLED=0 go build -o /server .
+
+FROM debian:bookworm-slim
+COPY --from=builder /server /server
+EXPOSE 8443
+# /certs must be mounted at runtime: -v /path/to/certs:/certs:ro
+CMD ["/server"]

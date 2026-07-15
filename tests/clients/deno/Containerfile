@@ -1,0 +1,13 @@
+# Deno HTTPS client.
+#
+# Deno uses rustls with Mozilla root CAs by default.
+# It does NOT read SSL_CERT_FILE — this test is expected to FAIL.
+#
+# Deno idiomatic alternatives (without touching code):
+#   DENO_CERT=/certs/ca.pem          inject a custom CA file
+#   DENO_TLS_CA_STORE=system         use OS certs (rustls-native-certs, reads SSL_CERT_FILE)
+FROM denoland/deno:latest
+COPY client.ts /client.ts
+# --allow-net is required for fetch(); TLS cert loading happens at the native
+# level and does not need --allow-env.
+CMD ["deno", "run", "--allow-net", "/client.ts"]

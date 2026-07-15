@@ -1,0 +1,9 @@
+# BusyBox Wget on Alpine.
+#
+# Alpine's wget is provided by BusyBox and is linked against OpenSSL/LibreSSL.
+# Whether it honours SSL_CERT_FILE depends on whether BusyBox calls
+# SSL_CTX_set_default_verify_paths().
+FROM alpine:latest
+RUN apk add --no-cache openssl
+CMD ["sh", "-c", \
+     "wget -q -O- https://testserver:8443/ && echo 'wget-alpine: OK'"]

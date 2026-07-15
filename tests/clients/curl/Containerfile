@@ -1,0 +1,13 @@
+# curl on Ubuntu 22.04 is linked against OpenSSL.
+#
+# curl does not read SSL_CERT_FILE directly; instead it calls
+# SSL_CTX_set_default_verify_paths() when no explicit --cacert /
+# CURL_CA_BUNDLE is provided, which in turn honours SSL_CERT_FILE via the
+# underlying OpenSSL library.  Whether that is sufficient depends on the
+# curl build and version.
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+CMD ["sh", "-c", \
+     "curl --silent --show-error --fail https://testserver:8443/ && echo 'curl: OK'"]

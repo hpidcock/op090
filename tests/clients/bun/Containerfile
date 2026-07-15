@@ -1,0 +1,7 @@
+# Bun HTTPS client.
+#
+# Bun uses BoringSSL. On Linux, Bun calls SSL_CTX_set_default_verify_paths()
+# for root CA loading, which honours SSL_CERT_FILE — this test PASSES.
+FROM oven/bun:latest
+COPY client.js /client.js
+CMD ["bun", "run", "/client.js"]

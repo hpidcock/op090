@@ -1,0 +1,17 @@
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        apache2 \
+        curl \
+        ca-certificates \
+    && a2enmod proxy proxy_http ssl \
+    && a2dissite 000-default \
+    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && echo "Listen 8080" > /etc/apache2/ports.conf \
+    && rm -rf /var/lib/apt/lists/*
+COPY proxy.conf /etc/apache2/sites-available/proxy.conf
+RUN a2ensite proxy
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+# Apache mod_ssl calls SSL_CTX_set_default_verify_paths() for proxy connections
+# when no SSLProxyCACertificateFile is set; that function honours SSL_CERT_FILE.
+CMD ["/entrypoint.sh"]

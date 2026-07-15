@@ -1,0 +1,9 @@
+FROM envoyproxy/envoy:v1.39-latest
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+COPY envoy.yaml /etc/envoy/envoy.yaml
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+# system_root_certs in the UpstreamTlsContext causes Envoy to call
+# SSL_CTX_set_default_verify_paths() via BoringSSL, which reads SSL_CERT_FILE.
+CMD ["/entrypoint.sh"]

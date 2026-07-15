@@ -1,0 +1,19 @@
+FROM ubuntu:22.04 AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        g++ \
+        libboost-dev \
+        libboost-system-dev \
+        libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY client.cpp /build/client.cpp
+RUN g++ -std=c++17 -O2 \
+        -o /client /build/client.cpp \
+        -lssl -lcrypto -lboost_system -lpthread
+
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libssl3 \
+        libboost-system1.74.0 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /client /client
+CMD ["/client"]

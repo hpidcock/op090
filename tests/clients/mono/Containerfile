@@ -1,0 +1,9 @@
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        mono-mcs \
+        libmono-system-net-http4.0-cil \
+        libmono-system-security4.0-cil \
+    && rm -rf /var/lib/apt/lists/*
+COPY Client.cs /build/Client.cs
+RUN mcs -out:/build/Client.exe /build/Client.cs
+CMD ["mono", "/build/Client.exe"]

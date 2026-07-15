@@ -1,0 +1,10 @@
+# GNU Wget on Ubuntu 22.04 (linked against OpenSSL).
+#
+# wget calls SSL_CTX_set_default_verify_paths() when no --ca-certificate is
+# given, which in turn honours SSL_CERT_FILE via the OpenSSL library.
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        wget \
+    && rm -rf /var/lib/apt/lists/*
+CMD ["sh", "-c", \
+     "wget --quiet -O- https://testserver:8443/ && echo 'wget: OK'"]

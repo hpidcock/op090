@@ -1,0 +1,7 @@
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        default-jdk \
+    && rm -rf /var/lib/apt/lists/*
+COPY Client.java /build/Client.java
+RUN cd /build && javac Client.java
+CMD ["java", "-cp", "/build", "Client"]

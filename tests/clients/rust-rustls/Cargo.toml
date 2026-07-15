@@ -1,0 +1,11 @@
+[package]
+name = "client"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# rustls — pure-Rust TLS implementation (no OpenSSL).
+rustls = "0.23"
+# rustls-native-certs — on Unix this checks SSL_CERT_FILE first, then
+# falls back to well-known system CA bundle paths.
+rustls-native-certs = "0.7"

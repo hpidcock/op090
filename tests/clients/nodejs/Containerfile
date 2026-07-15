@@ -1,0 +1,11 @@
+# Node.js HTTPS client.
+#
+# Node.js ships with a bundled Mozilla CA store compiled into the binary.
+# It does NOT read SSL_CERT_FILE — this test is expected to FAIL.
+#
+# Node.js idiomatic alternatives (without touching code):
+#   NODE_EXTRA_CA_CERTS=/certs/ca.pem  appends extra CAs to the bundled store
+#   NODE_USE_SYSTEM_CA=1               includes the OS trust store (>= 22.19)
+FROM node:22-bookworm-slim
+COPY client.js /client.js
+CMD ["node", "/client.js"]
